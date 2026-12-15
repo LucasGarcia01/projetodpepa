@@ -24,7 +24,7 @@ function getSvgCoords(e) {
 }
 
 // ==========================================
-// BASES DE DADOS ORIGINAIS / DEFAULTS
+// BASES DE DADOS ORIGINAIS / DEFAULTS (2º PAVIMENTO)
 // ==========================================
 const defaultDoors = [
   { id: "dr_1", x: 330, y: 480, type: "up-right", size: 55 },
@@ -65,7 +65,6 @@ const defaultFurnitures = [
   { id: "f_s1_12", type: "desk-r", x: 2210, y: 230, rot: 0 },
   { id: "f_s1_13", type: "desk-r", x: 2210, y: 305, rot: 0 },
   { id: "f_s1_14", type: "desk-r", x: 2260, y: 440, rot: 90 },
-
   { id: "f_s2_1", type: "desk-r", x: 1750, y: 165, rot: 0 },
   { id: "f_s2_2", type: "desk-l", x: 1850, y: 165, rot: 0 },
   { id: "f_s2_3", type: "desk-r", x: 1970, y: 165, rot: 0 },
@@ -74,12 +73,10 @@ const defaultFurnitures = [
   { id: "f_s2_6", type: "desk-l", x: 1850, y: 345, rot: 0 },
   { id: "f_s2_7", type: "desk-r", x: 1970, y: 345, rot: 0 },
   { id: "f_s2_8", type: "desk-l", x: 2070, y: 345, rot: 0 },
-
   { id: "f_s3_1", type: "desk-l-shape-l", x: 1335, y: 200, rot: 0 },
   { id: "f_s3_2", type: "desk-l-shape-r", x: 1525, y: 200, rot: 0 },
   { id: "f_s3_3", type: "desk-dual", x: 1335, y: 360, rot: 0 },
   { id: "f_s3_4", type: "desk-dual", x: 1525, y: 360, rot: 0 },
-
   { id: "f_s4_1", type: "desk-r", x: 810, y: 165, rot: 0 },
   { id: "f_s4_2", type: "desk-l", x: 910, y: 165, rot: 0 },
   { id: "f_s4_3", type: "desk-r", x: 1030, y: 165, rot: 0 },
@@ -88,7 +85,6 @@ const defaultFurnitures = [
   { id: "f_s4_6", type: "desk-l", x: 910, y: 345, rot: 0 },
   { id: "f_s4_7", type: "desk-r", x: 1030, y: 345, rot: 0 },
   { id: "f_s4_8", type: "desk-l", x: 1130, y: 345, rot: 0 },
-
   { id: "f_s5_1", type: "desk-r", x: 390, y: 175, rot: 0 },
   { id: "f_s5_2", type: "desk-l", x: 490, y: 175, rot: 0 },
   { id: "f_s5_3", type: "desk-r", x: 610, y: 175, rot: 0 },
@@ -101,11 +97,9 @@ const defaultFurnitures = [
   { id: "f_s5_10", type: "desk-r", x: 390, y: 845, rot: 0 },
   { id: "f_s5_11", type: "desk-l", x: 490, y: 845, rot: 0 },
   { id: "f_s5_12", type: "desk-r", x: 610, y: 845, rot: 0 },
-
   { id: "f_s6_1", type: "quad-island", x: 900, y: 760, rot: 0 },
   { id: "f_s6_2", type: "quad-island", x: 1220, y: 760, rot: 0 },
   { id: "f_s6_3", type: "quad-island", x: 1570, y: 760, rot: 0 },
-
   { id: "f_s7_1", type: "meeting-round", x: 2180, y: 790, rot: 0 },
   { id: "f_s7_2", type: "bench-rect", x: 2550, y: 760, rot: 0 }
 ];
@@ -228,6 +222,10 @@ const defaultPillars = [
   { id: "pil_7", type: "pillar-sq", x: 1920, y: 600, rot: 0 }
 ];
 
+const defaultRacks = [
+  { id: "rack_1", name: "RACK A (44U)", desc: "171 CABOS CONVERGENTES", x: 2500, y: 540, size: "large" }
+];
+
 // ==========================================
 // ESTADO GERAL DA APLICAÇÃO
 // ==========================================
@@ -238,19 +236,32 @@ let cftvs = [];
 let pillars = [];
 let walls = [];
 let doors = [];
-let rackData = { id: "rack_principal", x: 2500, y: 540 };
+let racks = [];
+let showOuterShell = true;
 let selectedItemIds = new Set();
 let clipboard = null;
 let lastMouseSvg = { x: 1400, y: 550 };
+let lastSuggestedCode = "";
 
-const STORAGE_KEY_POINTS = 'dpe_pa_cad_points_v12';
-const STORAGE_KEY_ROOMS = 'dpe_pa_cad_rooms_v12';
-const STORAGE_KEY_FURN = 'dpe_pa_cad_furn_v12';
-const STORAGE_KEY_CFTV = 'dpe_pa_cad_cftv_v12';
-const STORAGE_KEY_PILLARS = 'dpe_pa_cad_pillars_v12';
-const STORAGE_KEY_WALLS = 'dpe_pa_cad_walls_v12';
-const STORAGE_KEY_DOORS = 'dpe_pa_cad_doors_v12';
-const STORAGE_KEY_RACK = 'dpe_pa_cad_rack_v12';
+const STORAGE_KEY_POINTS = 'dpe_pa_cad_points_v13';
+const STORAGE_KEY_ROOMS = 'dpe_pa_cad_rooms_v13';
+const STORAGE_KEY_FURN = 'dpe_pa_cad_furn_v13';
+const STORAGE_KEY_CFTV = 'dpe_pa_cad_cftv_v13';
+const STORAGE_KEY_PILLARS = 'dpe_pa_cad_pillars_v13';
+const STORAGE_KEY_WALLS = 'dpe_pa_cad_walls_v13';
+const STORAGE_KEY_DOORS = 'dpe_pa_cad_doors_v13';
+const STORAGE_KEY_RACKS = 'dpe_pa_cad_racks_v13';
+const STORAGE_KEY_OUTER = 'dpe_pa_cad_outer_v13';
+
+function incrementLabelCode(code) {
+  if (!code) return "";
+  const match = code.match(/^(.*?)(\d+)$/);
+  if (!match) return code;
+  const prefix = match[1];
+  const numStr = match[2];
+  const nextNum = (parseInt(numStr, 10) + 1).toString().padStart(numStr.length, '0');
+  return prefix + nextNum;
+}
 
 // ==========================================
 // HISTÓRICO (UNDO / REDO)
@@ -268,7 +279,8 @@ function pushHistory() {
     pillars: JSON.parse(JSON.stringify(pillars)),
     walls: JSON.parse(JSON.stringify(walls)),
     doors: JSON.parse(JSON.stringify(doors)),
-    rack: JSON.parse(JSON.stringify(rackData))
+    racks: JSON.parse(JSON.stringify(racks)),
+    showOuterShell
   };
   undoStack.push(state);
   if (undoStack.length > MAX_HISTORY) undoStack.shift();
@@ -286,7 +298,8 @@ function undo() {
     pillars: JSON.parse(JSON.stringify(pillars)),
     walls: JSON.parse(JSON.stringify(walls)),
     doors: JSON.parse(JSON.stringify(doors)),
-    rack: JSON.parse(JSON.stringify(rackData))
+    racks: JSON.parse(JSON.stringify(racks)),
+    showOuterShell
   };
   redoStack.push(currentState);
   const prevState = undoStack.pop();
@@ -297,7 +310,8 @@ function undo() {
   pillars = prevState.pillars || [];
   walls = prevState.walls || [];
   doors = prevState.doors || [];
-  if (prevState.rack) rackData = prevState.rack;
+  racks = prevState.racks || [];
+  showOuterShell = prevState.showOuterShell !== undefined ? prevState.showOuterShell : true;
   clearSelection();
   saveCurrentState();
   renderAll();
@@ -314,7 +328,8 @@ function redo() {
     pillars: JSON.parse(JSON.stringify(pillars)),
     walls: JSON.parse(JSON.stringify(walls)),
     doors: JSON.parse(JSON.stringify(doors)),
-    rack: JSON.parse(JSON.stringify(rackData))
+    racks: JSON.parse(JSON.stringify(racks)),
+    showOuterShell
   };
   undoStack.push(currentState);
   const nextState = redoStack.pop();
@@ -325,7 +340,8 @@ function redo() {
   pillars = nextState.pillars || [];
   walls = nextState.walls || [];
   doors = nextState.doors || [];
-  if (nextState.rack) rackData = nextState.rack;
+  racks = nextState.racks || [];
+  showOuterShell = nextState.showOuterShell !== undefined ? nextState.showOuterShell : true;
   clearSelection();
   saveCurrentState();
   renderAll();
@@ -378,13 +394,15 @@ function copySelection() {
   const selCftv = cftvs.filter(c => selectedItemIds.has(c.id));
   const selPillars = pillars.filter(pil => selectedItemIds.has(pil.id));
   const selDoors = doors.filter(dr => selectedItemIds.has(dr.id));
+  const selRacks = racks.filter(rk => selectedItemIds.has(rk.id));
 
   clipboard = {
     points: JSON.parse(JSON.stringify(selPoints)),
     furnitures: JSON.parse(JSON.stringify(selFurn)),
     cftvs: JSON.parse(JSON.stringify(selCftv)),
     pillars: JSON.parse(JSON.stringify(selPillars)),
-    doors: JSON.parse(JSON.stringify(selDoors))
+    doors: JSON.parse(JSON.stringify(selDoors)),
+    racks: JSON.parse(JSON.stringify(selRacks))
   };
 }
 
@@ -393,7 +411,7 @@ function pasteClipboard(targetPos) {
   pushHistory();
 
   let sumX = 0, sumY = 0, total = 0;
-  const allItems = [...clipboard.points, ...clipboard.furnitures, ...clipboard.cftvs, ...clipboard.pillars, ...clipboard.doors];
+  const allItems = [...clipboard.points, ...clipboard.furnitures, ...clipboard.cftvs, ...clipboard.pillars, ...clipboard.doors, ...(clipboard.racks || [])];
   if (allItems.length === 0) return;
 
   allItems.forEach(i => { sumX += i.x; sumY += i.y; total++; });
@@ -445,6 +463,14 @@ function pasteClipboard(targetPos) {
     selectedItemIds.add(cloned.id);
   });
 
+  (clipboard.racks || []).forEach(rk => {
+    const cloned = JSON.parse(JSON.stringify(rk));
+    cloned.id = "rk_" + Date.now() + "_" + Math.random().toString(36).substr(2, 4);
+    cloned.x += offX; cloned.y += offY;
+    racks.push(cloned);
+    selectedItemIds.add(cloned.id);
+  });
+
   saveCurrentState();
   renderAll();
 }
@@ -466,7 +492,8 @@ function loadData() {
   const savedPillars = localStorage.getItem(STORAGE_KEY_PILLARS);
   const savedWalls = localStorage.getItem(STORAGE_KEY_WALLS);
   const savedDoors = localStorage.getItem(STORAGE_KEY_DOORS);
-  const savedRack = localStorage.getItem(STORAGE_KEY_RACK);
+  const savedRacks = localStorage.getItem(STORAGE_KEY_RACKS);
+  const savedOuter = localStorage.getItem(STORAGE_KEY_OUTER);
 
   points = savedPoints ? JSON.parse(savedPoints) : JSON.parse(JSON.stringify(defaultPoints));
   rooms = savedRooms ? JSON.parse(savedRooms) : JSON.parse(JSON.stringify(defaultRooms));
@@ -475,9 +502,9 @@ function loadData() {
   pillars = savedPillars ? JSON.parse(savedPillars) : JSON.parse(JSON.stringify(defaultPillars));
   walls = savedWalls ? JSON.parse(savedWalls) : JSON.parse(JSON.stringify(defaultWalls));
   doors = savedDoors ? JSON.parse(savedDoors) : JSON.parse(JSON.stringify(defaultDoors));
-  if (savedRack) {
-    try { rackData = JSON.parse(savedRack); } catch(e){}
-  }
+  racks = savedRacks ? JSON.parse(savedRacks) : JSON.parse(JSON.stringify(defaultRacks));
+  showOuterShell = savedOuter !== null ? JSON.parse(savedOuter) : true;
+
   renderAll();
 }
 
@@ -489,49 +516,90 @@ function saveCurrentState() {
   localStorage.setItem(STORAGE_KEY_PILLARS, JSON.stringify(pillars));
   localStorage.setItem(STORAGE_KEY_WALLS, JSON.stringify(walls));
   localStorage.setItem(STORAGE_KEY_DOORS, JSON.stringify(doors));
-  localStorage.setItem(STORAGE_KEY_RACK, JSON.stringify(rackData));
+  localStorage.setItem(STORAGE_KEY_RACKS, JSON.stringify(racks));
+  localStorage.setItem(STORAGE_KEY_OUTER, JSON.stringify(showOuterShell));
   updateAudit();
 }
 
 // ==========================================
-// RENDERIZAÇÃO GERAL E RACK MÓVEL
+// NOVA PLANTA LIMPA (OUTROS ANDARES)
 // ==========================================
-function renderRack() {
-  const layer = document.getElementById('layer-rack-movel');
-  if (!layer) return;
-  layer.innerHTML = '';
+function createNewBlankFloor() {
+  if (confirm("Deseja criar uma NOVA PLANTA LIMPA para um outro andar? (Salve o JSON atual antes se quiser guardar o 2º Pavimento!)")) {
+    pushHistory();
+    points = [];
+    rooms = [];
+    furnitures = [];
+    cftvs = [];
+    pillars = [];
+    walls = [];
+    doors = [];
+    racks = [
+      { id: "rk_" + Date.now(), name: "RACK A (44U)", desc: "BASTIDOR PRINCIPAL", x: 1400, y: 540, size: "large" }
+    ];
+    showOuterShell = false;
+    lastSuggestedCode = "";
+    clearSelection();
+    saveCurrentState();
+    renderAll();
+    resetView();
+    showToast("Prancheta limpa! Use '+ Parede', '+ Rack' e '+ Ponto' para desenhar o novo andar.");
+  }
+}
 
-  const g = document.createElementNS("http://www.w3.org/2000/svg", "g");
-  g.setAttribute("id", rackData.id);
-  g.setAttribute("transform", `translate(${rackData.x}, ${rackData.y})`);
-  g.setAttribute("style", "cursor: move;");
+// ==========================================
+// RENDERIZAÇÃO DE MÚLTIPLOS RACKS MÓVEIS
+// ==========================================
+const layerRacksAll = document.getElementById('layer-racks-all');
 
-  g.innerHTML = `
-    <rect x="-80" y="-45" width="160" height="90" fill="#1e293b" stroke="#0284c7" stroke-width="3" rx="4"/>
-    <text x="0" y="-5" font-size="13.5" font-weight="900" fill="#38bdf8" text-anchor="middle">RACK A (44U)</text>
-    <text x="0" y="15" font-size="9.5" font-weight="700" fill="#94a3b8" text-anchor="middle">171 CABOS CONVERGENTES</text>
-    <rect x="-15" y="-65" width="30" height="20" fill="#cbd5e1" stroke="#475569" stroke-width="1.5"/>
-  `;
+function renderRacks() {
+  if (!layerRacksAll) return;
+  layerRacksAll.innerHTML = '';
 
-  g.addEventListener('mousedown', (e) => onElementMouseDown(e, rackData, 'rack'));
-  layer.appendChild(g);
+  racks.forEach(rk => {
+    const g = document.createElementNS("http://www.w3.org/2000/svg", "g");
+    g.setAttribute("id", rk.id);
+    g.setAttribute("class", "rack-item" + (selectedItemIds.has(rk.id) ? " selected-item" : ""));
+    g.setAttribute("transform", `translate(${rk.x}, ${rk.y})`);
+    g.setAttribute("style", "cursor: move; pointer-events: all;");
+
+    const isSmall = rk.size === 'small';
+    const w = isSmall ? 120 : 160;
+    const h = isSmall ? 65 : 90;
+
+    g.innerHTML = `
+      <rect x="${-w/2}" y="${-h/2}" width="${w}" height="${h}" fill="#1e293b" stroke="#0284c7" stroke-width="3" rx="4"/>
+      <text x="0" y="${isSmall ? -4 : -6}" font-size="${isSmall ? 11.5 : 13.5}" font-weight="900" fill="#38bdf8" text-anchor="middle" style="pointer-events: none;">${rk.name}</text>
+      <text x="0" y="${isSmall ? 12 : 15}" font-size="${isSmall ? 8.5 : 9.5}" font-weight="700" fill="#94a3b8" text-anchor="middle" style="pointer-events: none;">${rk.desc || ''}</text>
+      <rect x="-15" y="${-h/2 - 18}" width="30" height="18" fill="#cbd5e1" stroke="#475569" stroke-width="1.5" style="pointer-events: none;"/>
+    `;
+
+    g.addEventListener('mousedown', (e) => onElementMouseDown(e, rk, 'rack'));
+    g.addEventListener('click', (e) => onRackClick(e, rk));
+
+    layerRacksAll.appendChild(g);
+  });
+  updateAudit();
 }
 
 function renderAll() {
-  if (typeof renderDoors === 'function') renderDoors();
-  if (typeof renderWalls === 'function') renderWalls();
-  if (typeof renderPillars === 'function') renderPillars();
-  if (typeof renderRooms === 'function') renderRooms();
-  if (typeof renderFurnitures === 'function') renderFurnitures();
-  if (typeof renderPoints === 'function') renderPoints();
-  if (typeof renderCftvs === 'function') renderCftvs();
-  renderRack();
-  if (typeof renderAutoFlow === 'function') renderAutoFlow();
-  if (typeof updateSelectionVisuals === 'function') updateSelectionVisuals();
+  const outerEl = document.getElementById('layer-walls-outer');
+  if (outerEl) outerEl.style.display = showOuterShell ? 'inline' : 'none';
+
+  renderDoors();
+  renderWalls();
+  renderPillars();
+  renderRooms();
+  renderFurnitures();
+  renderPoints();
+  renderRacks();
+  renderCftvs();
+  renderAutoFlow();
+  updateSelectionVisuals();
 }
 
 function updateSelectionVisuals() {
-  document.querySelectorAll('.point-item, .furn-item, .cftv-item, .pillar-item, .wall-item, .door-item').forEach(el => {
+  document.querySelectorAll('.point-item, .furn-item, .cftv-item, .pillar-item, .wall-item, .door-item, .rack-item').forEach(el => {
     if (typeof selectedItemIds !== 'undefined' && selectedItemIds.has(el.id)) {
       el.classList.add('selected-item');
     } else {
@@ -544,7 +612,7 @@ function updateSelectionVisuals() {
   if (count > 0) {
     if (btnDelSel) {
       btnDelSel.style.display = 'inline-flex';
-      btnDelSel.textContent = `Excluir Selecionados (${count})`;
+      btnDelSel.textContent = `Excluir Sel. (${count})`;
     }
     if (btnDupSel) btnDupSel.style.display = 'inline-flex';
   } else {
@@ -554,7 +622,7 @@ function updateSelectionVisuals() {
 }
 
 function resetToDefault() {
-  if (confirm("Deseja restaurar todos os elementos (portas, paredes, móveis, pontos e salas) para a posição original de projeto?")) {
+  if (confirm("Deseja restaurar o modelo padrão do 2º Pavimento?")) {
     pushHistory();
     points = JSON.parse(JSON.stringify(defaultPoints));
     rooms = JSON.parse(JSON.stringify(defaultRooms));
@@ -563,7 +631,9 @@ function resetToDefault() {
     pillars = JSON.parse(JSON.stringify(defaultPillars));
     walls = JSON.parse(JSON.stringify(defaultWalls));
     doors = JSON.parse(JSON.stringify(defaultDoors));
-    rackData = { id: "rack_principal", x: 2500, y: 540 };
+    racks = JSON.parse(JSON.stringify(defaultRacks));
+    showOuterShell = true;
+    lastSuggestedCode = "";
     clearSelection();
     saveCurrentState();
     renderAll();
@@ -584,13 +654,11 @@ function showToast(msg) {
   clearTimeout(toastTimeout);
   toastTimeout = setTimeout(() => {
     toast.style.display = 'none';
-  }, 3500);
+  }, 4500);
 }
 
 function handleSearchKey(e) {
-  if (e.key === 'Enter') {
-    searchAndLocatePoint();
-  }
+  if (e.key === 'Enter') searchAndLocatePoint();
 }
 
 function searchAndLocatePoint() {
@@ -640,10 +708,7 @@ function searchAndLocatePoint() {
     selectedItemIds.add(found.id);
     updateSelectionVisuals();
 
-    setTimeout(() => {
-      layerSearchTarget.innerHTML = '';
-    }, 5000);
-
+    setTimeout(() => { layerSearchTarget.innerHTML = ''; }, 5000);
   } else {
     showToast(`O ponto "${query}" não está na planta!`);
   }
@@ -667,33 +732,12 @@ function renderDoors() {
     let arcPath = `M 0 -${s} A ${s} ${s} 0 0 1 ${s} 0`;
 
     switch(dr.type) {
-      case 'up-left':
-        leafX = 0; leafY = -s;
-        arcPath = `M 0 -${s} A ${s} ${s} 0 0 0 -${s} 0`;
-        break;
-      case 'up-right':
-        leafX = 0; leafY = -s;
-        arcPath = `M 0 -${s} A ${s} ${s} 0 0 1 ${s} 0`;
-        break;
-      case 'down-left':
-        leafX = 0; leafY = s;
-        arcPath = `M 0 ${s} A ${s} ${s} 0 0 1 -${s} 0`;
-        break;
-      case 'down-right':
-        leafX = 0; leafY = s;
-        arcPath = `M 0 ${s} A ${s} ${s} 0 0 0 ${s} 0`;
-        break;
-      case 'left-down':
-        leafX = -s; leafY = 0;
-        arcPath = `M -${s} 0 A ${s} ${s} 0 0 1 0 ${s}`;
-        break;
-      case 'right-down':
-        leafX = s; leafY = 0;
-        arcPath = `M ${s} 0 A ${s} ${s} 0 0 0 0 ${s}`;
-        break;
-      default:
-        leafX = 0; leafY = -s;
-        arcPath = `M 0 -${s} A ${s} ${s} 0 0 1 ${s} 0`;
+      case 'up-left': leafX = 0; leafY = -s; arcPath = `M 0 -${s} A ${s} ${s} 0 0 0 -${s} 0`; break;
+      case 'up-right': leafX = 0; leafY = -s; arcPath = `M 0 -${s} A ${s} ${s} 0 0 1 ${s} 0`; break;
+      case 'down-left': leafX = 0; leafY = s; arcPath = `M 0 ${s} A ${s} ${s} 0 0 1 -${s} 0`; break;
+      case 'down-right': leafX = 0; leafY = s; arcPath = `M 0 ${s} A ${s} ${s} 0 0 0 ${s} 0`; break;
+      case 'left-down': leafX = -s; leafY = 0; arcPath = `M -${s} 0 A ${s} ${s} 0 0 1 0 ${s}`; break;
+      case 'right-down': leafX = s; leafY = 0; arcPath = `M ${s} 0 A ${s} ${s} 0 0 0 0 ${s}`; break;
     }
 
     const leaf = document.createElementNS("http://www.w3.org/2000/svg", "line");
@@ -714,7 +758,6 @@ function renderDoors() {
 
     g.addEventListener('mousedown', (e) => onElementMouseDown(e, dr, 'door'));
     g.addEventListener('click', (e) => onDoorClick(e, dr));
-
     layerDoorsAll.appendChild(g);
   });
   updateAudit();
@@ -748,7 +791,6 @@ function renderWalls() {
     line.addEventListener('mousedown', (e) => onElementMouseDown(e, w, 'wall'));
     h1.addEventListener('mousedown', (e) => onWallHandleMouseDown(e, w, 'p1'));
     h2.addEventListener('mousedown', (e) => onWallHandleMouseDown(e, w, 'p2'));
-
     layerWallsDynamic.appendChild(g);
   });
   updateAudit();
@@ -770,7 +812,6 @@ function renderPillars() {
 
     g.addEventListener('mousedown', (e) => onElementMouseDown(e, pil, 'pillar'));
     g.addEventListener('click', (e) => onPillarClick(e, pil));
-
     layerPillarsAll.appendChild(g);
   });
 }
@@ -808,7 +849,6 @@ function renderCftvs() {
 
     g.addEventListener('mousedown', (e) => onElementMouseDown(e, c, 'cftv'));
     g.addEventListener('click', (e) => onCftvClick(e, c));
-
     layerCftvAll.appendChild(g);
   });
   updateAudit();
@@ -830,7 +870,6 @@ function renderFurnitures() {
 
     g.addEventListener('mousedown', (e) => onElementMouseDown(e, f, 'furn'));
     g.addEventListener('click', (e) => onFurnClick(e, f));
-
     layerFurnAll.appendChild(g);
   });
 }
@@ -868,7 +907,6 @@ function renderRooms() {
 
     g.addEventListener('mousedown', (e) => onElementMouseDown(e, r, 'room'));
     g.addEventListener('click', (e) => onRoomClick(e, r));
-
     layerRooms.appendChild(g);
   });
 }
@@ -922,7 +960,6 @@ function renderPoints() {
 
     g.addEventListener('mousedown', (e) => onElementMouseDown(e, p, 'point'));
     g.addEventListener('click', (e) => onPointClick(e, p));
-
     layerPoints.appendChild(g);
   });
   updateAudit();
@@ -938,26 +975,23 @@ let isAddCftvMode = false;
 let isAddPillarMode = false;
 let isAddWallMode = false;
 let isAddDoorMode = false;
+let isAddRackMode = false;
+let isAddRoomMode = false;
 let isSelectMode = false;
 
-let pendingFurnType = null;
-let pendingFurnRot = 0;
-let pendingCftvType = 'cftv';
-let pendingCftvLbl = '';
-let pendingCftvRot = 0;
-let pendingPillarType = 'pillar-sq';
-let pendingPillarRot = 0;
-let pendingWallOrient = 'v';
-let pendingWallLen = 400;
-let pendingDoorType = 'up-right';
-let pendingDoorSize = 55;
+let pendingFurnType = null, pendingFurnRot = 0;
+let pendingCftvType = 'cftv', pendingCftvLbl = '', pendingCftvRot = 0;
+let pendingPillarType = 'pillar-sq', pendingPillarRot = 0;
+let pendingWallOrient = 'h', pendingWallLen = 400;
+let pendingDoorType = 'up-right', pendingDoorSize = 55;
+let pendingRackName = 'RACK B (8U)', pendingRackDesc = '', pendingRackSize = 'small';
+let pendingRoomName = 'AMBIENTE', pendingRoomDesc = '', pendingRoomNameSize = 16, pendingRoomDescSize = 10;
 
 let isSelecting = false;
 let selectStartSvg = { x: 0, y: 0 };
 const selectionRect = document.getElementById('selection-rect');
 
-let activeWall = null;
-let activeHandle = null;
+let activeWall = null, activeHandle = null;
 
 function onWallHandleMouseDown(e, wall, handleName) {
   if (!isEditMode) return;
@@ -967,29 +1001,31 @@ function onWallHandleMouseDown(e, wall, handleName) {
   activeHandle = handleName;
 }
 
+function resetAllModes() {
+  isEditMode = false; isAddPointMode = false; isAddFurnMode = false;
+  isAddCftvMode = false; isAddPillarMode = false; isAddWallMode = false;
+  isAddDoorMode = false; isAddRackMode = false; isAddRoomMode = false;
+  isSelectMode = false;
+
+  document.querySelectorAll('.tool-btn').forEach(b => b.classList.remove('active', 'select-active'));
+  container.classList.remove('add-mode', 'select-mode');
+  if (ghostPreview) ghostPreview.style.display = 'none';
+}
+
 function toggleSelectMode() {
-  isSelectMode = !isSelectMode;
-  const btn = document.getElementById('btn-mode-select');
-  const vPort = document.getElementById('viewport-container');
-  if (btn) btn.classList.toggle('select-active', isSelectMode);
-  if (vPort) vPort.classList.toggle('select-mode', isSelectMode);
-  if (isSelectMode) {
-    if (isEditMode) toggleEditMode();
-    if (isAddPointMode) toggleAddMode();
-    if (isAddFurnMode && typeof cancelAddFurnMode === 'function') cancelAddFurnMode();
-    if (isAddCftvMode && typeof cancelAddCftvMode === 'function') cancelAddCftvMode();
-    if (isAddPillarMode && typeof cancelAddPillarMode === 'function') cancelAddPillarMode();
-    if (isAddWallMode && typeof cancelAddWallMode === 'function') cancelAddWallMode();
-    if (isAddDoorMode && typeof cancelAddDoorMode === 'function') cancelAddDoorMode();
+  const wasActive = isSelectMode;
+  resetAllModes();
+  if (!wasActive) {
+    isSelectMode = true;
+    document.getElementById('btn-mode-select').classList.add('select-active');
+    container.classList.add('select-mode');
   } else {
     clearSelection();
   }
 }
 
 function clearSelection() {
-  if (typeof selectedItemIds !== 'undefined') {
-    selectedItemIds.clear();
-  }
+  if (typeof selectedItemIds !== 'undefined') selectedItemIds.clear();
   updateSelectionVisuals();
 }
 
@@ -1003,6 +1039,7 @@ function deleteSelectedItems() {
     pillars = pillars.filter(pil => !selectedItemIds.has(pil.id));
     walls = walls.filter(w => !selectedItemIds.has(w.id));
     doors = doors.filter(dr => !selectedItemIds.has(dr.id));
+    racks = racks.filter(rk => !selectedItemIds.has(rk.id));
     clearSelection();
     saveCurrentState();
     renderAll();
@@ -1010,55 +1047,112 @@ function deleteSelectedItems() {
 }
 
 function toggleEditMode() {
-  isEditMode = !isEditMode;
-  const btn = document.getElementById('btn-mode-edit');
-  if (btn) btn.classList.toggle('active', isEditMode);
-  if (isEditMode) {
-    if (isAddPointMode) toggleAddMode();
-    if (isAddFurnMode && typeof cancelAddFurnMode === 'function') cancelAddFurnMode();
-    if (isAddCftvMode && typeof cancelAddCftvMode === 'function') cancelAddCftvMode();
-    if (isAddPillarMode && typeof cancelAddPillarMode === 'function') cancelAddPillarMode();
-    if (isAddWallMode && typeof cancelAddWallMode === 'function') cancelAddWallMode();
-    if (isAddDoorMode && typeof cancelAddDoorMode === 'function') cancelAddDoorMode();
-    if (isSelectMode) toggleSelectMode();
+  const wasActive = isEditMode;
+  resetAllModes();
+  if (!wasActive) {
+    isEditMode = true;
+    document.getElementById('btn-mode-edit').classList.add('active');
+    showToast("Modo Mover/Editar ativo: Arraste qualquer item ou ponta de parede.");
   }
 }
 
 function toggleAddMode() {
-  isAddPointMode = !isAddPointMode;
-  const btn = document.getElementById('btn-mode-add');
-  const vPort = document.getElementById('viewport-container');
-  if (btn) btn.classList.toggle('active', isAddPointMode);
-  if (vPort) vPort.classList.toggle('add-mode', isAddPointMode);
-  if (isAddPointMode) {
-    if (isEditMode) toggleEditMode();
-    if (isAddFurnMode && typeof cancelAddFurnMode === 'function') cancelAddFurnMode();
-    if (isAddCftvMode && typeof cancelAddCftvMode === 'function') cancelAddCftvMode();
-    if (isAddPillarMode && typeof cancelAddPillarMode === 'function') cancelAddPillarMode();
-    if (isAddWallMode && typeof cancelAddWallMode === 'function') cancelAddWallMode();
-    if (isAddDoorMode && typeof cancelAddDoorMode === 'function') cancelAddDoorMode();
-    if (isSelectMode) toggleSelectMode();
+  const wasActive = isAddPointMode;
+  resetAllModes();
+  if (!wasActive) {
+    isAddPointMode = true;
+    document.getElementById('btn-mode-add').classList.add('active');
+    container.classList.add('add-mode');
   }
 }
 
 function updateAudit() {
   let count = 0;
-  points.forEach(p => {
-    count += (p.lbl2 && p.lbl2.trim().length > 0) ? 2 : 1;
-  });
+  points.forEach(p => { count += (p.lbl2 && p.lbl2.trim().length > 0) ? 2 : 1; });
   const cftvCount = cftvs.filter(c => c.type === 'cftv').length;
   const stPts = document.getElementById('stat-points');
   const stCab = document.getElementById('stat-cables');
-  const stDrs = document.getElementById('stat-doors');
+  const stRks = document.getElementById('stat-racks');
   const stWls = document.getElementById('stat-walls');
   if (stPts) stPts.textContent = points.length + " caixas";
-  if (stCab) stCab.textContent = (count + cftvCount + 2) + " UTP";
-  if (stDrs) stDrs.textContent = doors.length + " portas";
-  if (stWls) stWls.textContent = walls.length + " paredes";
+  if (stCab) stCab.textContent = (count + cftvCount) + " UTP";
+  if (stRks) stRks.textContent = racks.length + " racks";
+  if (stWls) stWls.textContent = walls.length + " par.";
 }
 
 // ==========================================
-// MODAIS E CRIAÇÃO DE ELEMENTOS
+// MODAL DE RACKS (MULTI-RACKS)
+// ==========================================
+let editingRack = null;
+function openAddRackModal() {
+  editingRack = null;
+  document.getElementById('rack-modal-title').textContent = "Adicionar Novo Rack";
+  document.getElementById('rack-modal-name').value = "RACK B (8U)";
+  document.getElementById('rack-modal-desc').value = "";
+  document.getElementById('rack-modal-size').value = "small";
+  document.getElementById('btn-del-rack').style.display = "none";
+  document.getElementById('btn-save-rack').textContent = "Posicionar Rack";
+  document.getElementById('rack-modal').style.display = "block";
+}
+function closeRackModal() {
+  document.getElementById('rack-modal').style.display = "none";
+  editingRack = null;
+}
+function confirmRackModal() {
+  if (editingRack) {
+    pushHistory();
+    editingRack.name = document.getElementById('rack-modal-name').value.trim() || "RACK";
+    editingRack.desc = document.getElementById('rack-modal-desc').value.trim();
+    editingRack.size = document.getElementById('rack-modal-size').value;
+    saveCurrentState();
+    renderRacks();
+    closeRackModal();
+    return;
+  }
+  pendingRackName = document.getElementById('rack-modal-name').value.trim() || "RACK B";
+  pendingRackDesc = document.getElementById('rack-modal-desc').value.trim();
+  pendingRackSize = document.getElementById('rack-modal-size').value;
+  closeRackModal();
+
+  resetAllModes();
+  isAddRackMode = true;
+  document.getElementById('btn-mode-addrack').classList.add('active');
+  container.classList.add('add-mode');
+  showToast("Clique na planta onde deseja posicionar o novo Rack.");
+}
+function onRackClick(e, rk) {
+  if (isSelectMode) {
+    e.stopPropagation();
+    if (selectedItemIds.has(rk.id)) selectedItemIds.delete(rk.id);
+    else selectedItemIds.add(rk.id);
+    updateSelectionVisuals();
+    return;
+  }
+  if (hasMoved) return;
+  e.stopPropagation();
+  editingRack = rk;
+  document.getElementById('rack-modal-title').textContent = "Editar Rack";
+  document.getElementById('rack-modal-name').value = rk.name;
+  document.getElementById('rack-modal-desc').value = rk.desc || "";
+  document.getElementById('rack-modal-size').value = rk.size || "large";
+  document.getElementById('btn-del-rack').style.display = "inline-flex";
+  document.getElementById('btn-save-rack').textContent = "Salvar Alterações";
+  document.getElementById('rack-modal').style.display = "block";
+}
+function deleteCurrentRack() {
+  if (!editingRack) return;
+  if (confirm(`Deseja excluir o ${editingRack.name}?`)) {
+    pushHistory();
+    racks = racks.filter(r => r.id !== editingRack.id);
+    saveCurrentState();
+    renderRacks();
+    renderAutoFlow();
+    closeRackModal();
+  }
+}
+
+// ==========================================
+// MODAIS E CRIAÇÃO DE OUTROS ELEMENTOS
 // ==========================================
 let editingDoor = null;
 function openAddDoorModal() {
@@ -1070,48 +1164,29 @@ function openAddDoorModal() {
   document.getElementById('btn-save-door').textContent = "Posicionar Porta";
   document.getElementById('door-modal').style.display = "block";
 }
-function closeDoorModal() {
-  document.getElementById('door-modal').style.display = "none";
-  editingDoor = null;
-}
+function closeDoorModal() { document.getElementById('door-modal').style.display = "none"; editingDoor = null; }
 function confirmAddDoorPlacement() {
   if (editingDoor) {
     pushHistory();
     editingDoor.type = document.getElementById('door-modal-type').value;
     editingDoor.size = parseInt(document.getElementById('door-modal-size').value, 10) || 55;
-    saveCurrentState();
-    renderDoors();
-    closeDoorModal();
-    return;
+    saveCurrentState(); renderDoors(); closeDoorModal(); return;
   }
-
   pendingDoorType = document.getElementById('door-modal-type').value;
   pendingDoorSize = parseInt(document.getElementById('door-modal-size').value, 10) || 55;
-  closeDoorModal();
-
+  closeDoorModal(); resetAllModes();
   isAddDoorMode = true;
   document.getElementById('btn-mode-adddoor').classList.add('active');
-  document.getElementById('viewport-container').classList.add('add-mode');
-  if (isEditMode) toggleEditMode();
-  if (isAddPointMode) toggleAddMode();
-  if (isSelectMode) toggleSelectMode();
-}
-function cancelAddDoorMode() {
-  isAddDoorMode = false;
-  document.getElementById('btn-mode-adddoor').classList.remove('active');
-  document.getElementById('viewport-container').classList.remove('add-mode');
+  container.classList.add('add-mode');
 }
 function onDoorClick(e, dr) {
   if (isSelectMode) {
     e.stopPropagation();
-    if (selectedItemIds.has(dr.id)) selectedItemIds.delete(dr.id);
-    else selectedItemIds.add(dr.id);
-    updateSelectionVisuals();
-    return;
+    if (selectedItemIds.has(dr.id)) selectedItemIds.delete(dr.id); else selectedItemIds.add(dr.id);
+    updateSelectionVisuals(); return;
   }
   if (hasMoved) return;
-  e.stopPropagation();
-  editingDoor = dr;
+  e.stopPropagation(); editingDoor = dr;
   document.getElementById('door-modal-title').textContent = "Editar Porta";
   document.getElementById('door-modal-type').value = dr.type || "up-right";
   document.getElementById('door-modal-size').value = dr.size || 55;
@@ -1122,45 +1197,24 @@ function onDoorClick(e, dr) {
 function deleteCurrentDoor() {
   if (!editingDoor) return;
   if (confirm("Deseja excluir esta porta da planta?")) {
-    pushHistory();
-    doors = doors.filter(d => d.id !== editingDoor.id);
-    saveCurrentState();
-    renderDoors();
-    closeDoorModal();
+    pushHistory(); doors = doors.filter(d => d.id !== editingDoor.id);
+    saveCurrentState(); renderDoors(); closeDoorModal();
   }
 }
 
-function openAddWallModal() {
-  document.getElementById('wall-modal').style.display = 'block';
-}
-function closeWallModal() {
-  document.getElementById('wall-modal').style.display = 'none';
-}
+function openAddWallModal() { document.getElementById('wall-modal').style.display = 'block'; }
+function closeWallModal() { document.getElementById('wall-modal').style.display = 'none'; }
 function confirmAddWallPlacement() {
   pendingWallOrient = document.getElementById('wall-modal-orient').value;
   pendingWallLen = parseInt(document.getElementById('wall-modal-len').value, 10) || 400;
-  closeWallModal();
-
+  closeWallModal(); resetAllModes();
   isAddWallMode = true;
   document.getElementById('btn-mode-addwall').classList.add('active');
-  document.getElementById('viewport-container').classList.add('add-mode');
-  if (isEditMode) toggleEditMode();
-  if (isAddPointMode) toggleAddMode();
-  if (isSelectMode) toggleSelectMode();
-}
-function cancelAddWallMode() {
-  isAddWallMode = false;
-  document.getElementById('btn-mode-addwall').classList.remove('active');
-  document.getElementById('viewport-container').classList.remove('add-mode');
+  container.classList.add('add-mode');
 }
 
-function openAddFurnCatalog() {
-  document.getElementById('furn-modal').style.display = 'block';
-  updateFurnPreview();
-}
-function closeFurnModal() {
-  document.getElementById('furn-modal').style.display = 'none';
-}
+function openAddFurnCatalog() { document.getElementById('furn-modal').style.display = 'block'; updateFurnPreview(); }
+function closeFurnModal() { document.getElementById('furn-modal').style.display = 'none'; }
 function updateFurnPreview() {
   const type = document.getElementById('furn-modal-type').value;
   const rot = document.getElementById('furn-modal-rot').value;
@@ -1178,28 +1232,12 @@ const ghostUse = document.getElementById('ghost-use');
 function confirmAddFurnPlacement() {
   pendingFurnType = document.getElementById('furn-modal-type').value;
   pendingFurnRot = parseInt(document.getElementById('furn-modal-rot').value, 10) || 0;
-  closeFurnModal();
-
+  closeFurnModal(); resetAllModes();
   isAddFurnMode = true;
   document.getElementById('btn-mode-furn').classList.add('active');
-  document.getElementById('viewport-container').classList.add('add-mode');
+  container.classList.add('add-mode');
   ghostUse.setAttribute('href', `#${pendingFurnType}`);
   ghostPreview.style.display = 'inline';
-
-  if (isEditMode) toggleEditMode();
-  if (isAddPointMode) toggleAddMode();
-  if (isAddCftvMode) cancelAddCftvMode();
-  if (isAddPillarMode) cancelAddPillarMode();
-  if (isAddWallMode) cancelAddWallMode();
-  if (isAddDoorMode) cancelAddDoorMode();
-  if (isSelectMode) toggleSelectMode();
-}
-function cancelAddFurnMode() {
-  isAddFurnMode = false;
-  pendingFurnType = null;
-  ghostPreview.style.display = 'none';
-  document.getElementById('btn-mode-furn').classList.remove('active');
-  document.getElementById('viewport-container').classList.remove('add-mode');
 }
 
 let editingPillar = null;
@@ -1212,56 +1250,31 @@ function openAddPillarModal() {
   document.getElementById('btn-save-pillar').textContent = "Posicionar na Planta";
   document.getElementById('pillar-modal').style.display = 'block';
 }
-function closePillarModal() {
-  document.getElementById('pillar-modal').style.display = 'none';
-  editingPillar = null;
-}
+function closePillarModal() { document.getElementById('pillar-modal').style.display = 'none'; editingPillar = null; }
 function confirmAddPillarPlacement() {
   if (editingPillar) {
     pushHistory();
     editingPillar.type = document.getElementById('pillar-modal-type').value;
     editingPillar.rot = parseInt(document.getElementById('pillar-modal-rot').value, 10) || 0;
-    saveCurrentState();
-    renderPillars();
-    closePillarModal();
-    return;
+    saveCurrentState(); renderPillars(); closePillarModal(); return;
   }
-
   pendingPillarType = document.getElementById('pillar-modal-type').value;
   pendingPillarRot = parseInt(document.getElementById('pillar-modal-rot').value, 10) || 0;
-  closePillarModal();
-
+  closePillarModal(); resetAllModes();
   isAddPillarMode = true;
   document.getElementById('btn-mode-pillar').classList.add('active');
-  document.getElementById('viewport-container').classList.add('add-mode');
+  container.classList.add('add-mode');
   ghostUse.setAttribute('href', `#${pendingPillarType}`);
   ghostPreview.style.display = 'inline';
-
-  if (isEditMode) toggleEditMode();
-  if (isAddPointMode) toggleAddMode();
-  if (isAddFurnMode) cancelAddFurnMode();
-  if (isAddCftvMode) cancelAddCftvMode();
-  if (isAddWallMode) cancelAddWallMode();
-  if (isAddDoorMode) cancelAddDoorMode();
-  if (isSelectMode) toggleSelectMode();
-}
-function cancelAddPillarMode() {
-  isAddPillarMode = false;
-  ghostPreview.style.display = 'none';
-  document.getElementById('btn-mode-pillar').classList.remove('active');
-  document.getElementById('viewport-container').classList.remove('add-mode');
 }
 function onPillarClick(e, pil) {
   if (isSelectMode) {
     e.stopPropagation();
-    if (selectedItemIds.has(pil.id)) selectedItemIds.delete(pil.id);
-    else selectedItemIds.add(pil.id);
-    updateSelectionVisuals();
-    return;
+    if (selectedItemIds.has(pil.id)) selectedItemIds.delete(pil.id); else selectedItemIds.add(pil.id);
+    updateSelectionVisuals(); return;
   }
   if (hasMoved) return;
-  e.stopPropagation();
-  editingPillar = pil;
+  e.stopPropagation(); editingPillar = pil;
   document.getElementById('pillar-modal-title').textContent = "Editar Coluna / Divisória";
   document.getElementById('pillar-modal-type').value = pil.type;
   document.getElementById('pillar-modal-rot').value = pil.rot || 0;
@@ -1272,11 +1285,8 @@ function onPillarClick(e, pil) {
 function deleteCurrentPillar() {
   if (!editingPillar) return;
   if (confirm("Deseja excluir esta coluna ou divisória da planta?")) {
-    pushHistory();
-    pillars = pillars.filter(p => p.id !== editingPillar.id);
-    saveCurrentState();
-    renderPillars();
-    closePillarModal();
+    pushHistory(); pillars = pillars.filter(p => p.id !== editingPillar.id);
+    saveCurrentState(); renderPillars(); closePillarModal();
   }
 }
 
@@ -1291,58 +1301,33 @@ function openAddCftvModal() {
   document.getElementById('btn-save-cftv').textContent = "Posicionar na Planta";
   document.getElementById('cftv-modal').style.display = 'block';
 }
-function closeCftvModal() {
-  document.getElementById('cftv-modal').style.display = 'none';
-  editingCftv = null;
-}
+function closeCftvModal() { document.getElementById('cftv-modal').style.display = 'none'; editingCftv = null; }
 function confirmAddCftvPlacement() {
   if (editingCftv) {
     pushHistory();
     editingCftv.type = document.getElementById('cftv-modal-type').value;
     editingCftv.lbl = document.getElementById('cftv-modal-lbl').value.trim() || 'NOVO';
     editingCftv.rot = parseInt(document.getElementById('cftv-modal-rot').value, 10) || 0;
-    saveCurrentState();
-    renderCftvs();
-    closeCftvModal();
-    return;
+    saveCurrentState(); renderCftvs(); closeCftvModal(); return;
   }
-
   pendingCftvType = document.getElementById('cftv-modal-type').value;
-  pendingCftvLbl = document.getElementById('cftv-modal-lbl').value.trim() || (pendingCftvType === 'ap' ? '02A0719' : '02A0721');
+  pendingCftvLbl = document.getElementById('cftv-modal-lbl').value.trim() || 'NOVO';
   pendingCftvRot = parseInt(document.getElementById('cftv-modal-rot').value, 10) || 0;
-  closeCftvModal();
-
+  closeCftvModal(); resetAllModes();
   isAddCftvMode = true;
   document.getElementById('btn-mode-cftv').classList.add('active');
-  document.getElementById('viewport-container').classList.add('add-mode');
+  container.classList.add('add-mode');
   ghostUse.setAttribute('href', pendingCftvType === 'ap' ? '#sym-ap' : '#sym-cftv');
   ghostPreview.style.display = 'inline';
-
-  if (isEditMode) toggleEditMode();
-  if (isAddPointMode) toggleAddMode();
-  if (isAddFurnMode) cancelAddFurnMode();
-  if (isAddPillarMode) cancelAddPillarMode();
-  if (isAddWallMode) cancelAddWallMode();
-  if (isAddDoorMode) cancelAddDoorMode();
-  if (isSelectMode) toggleSelectMode();
-}
-function cancelAddCftvMode() {
-  isAddCftvMode = false;
-  ghostPreview.style.display = 'none';
-  document.getElementById('btn-mode-cftv').classList.remove('active');
-  document.getElementById('viewport-container').classList.remove('add-mode');
 }
 function onCftvClick(e, c) {
   if (isSelectMode) {
     e.stopPropagation();
-    if (selectedItemIds.has(c.id)) selectedItemIds.delete(c.id);
-    else selectedItemIds.add(c.id);
-    updateSelectionVisuals();
-    return;
+    if (selectedItemIds.has(c.id)) selectedItemIds.delete(c.id); else selectedItemIds.add(c.id);
+    updateSelectionVisuals(); return;
   }
   if (hasMoved) return;
-  e.stopPropagation();
-  editingCftv = c;
+  e.stopPropagation(); editingCftv = c;
   document.getElementById('cftv-modal-title').textContent = "Editar " + (c.type === 'ap' ? "AP Wi-Fi" : "Câmara CFTV");
   document.getElementById('cftv-modal-type').value = c.type;
   document.getElementById('cftv-modal-lbl').value = c.lbl;
@@ -1354,11 +1339,8 @@ function onCftvClick(e, c) {
 function deleteCurrentCftv() {
   if (!editingCftv) return;
   if (confirm(`Deseja excluir o dispositivo ${editingCftv.lbl}?`)) {
-    pushHistory();
-    cftvs = cftvs.filter(c => c.id !== editingCftv.id);
-    saveCurrentState();
-    renderCftvs();
-    closeCftvModal();
+    pushHistory(); cftvs = cftvs.filter(c => c.id !== editingCftv.id);
+    saveCurrentState(); renderCftvs(); closeCftvModal();
   }
 }
 
@@ -1366,52 +1348,39 @@ let editingFurn = null;
 function onFurnClick(e, f) {
   if (isSelectMode) {
     e.stopPropagation();
-    if (selectedItemIds.has(f.id)) selectedItemIds.delete(f.id);
-    else selectedItemIds.add(f.id);
-    updateSelectionVisuals();
-    return;
+    if (selectedItemIds.has(f.id)) selectedItemIds.delete(f.id); else selectedItemIds.add(f.id);
+    updateSelectionVisuals(); return;
   }
   if (hasMoved) return;
-  e.stopPropagation();
-  editingFurn = f;
+  e.stopPropagation(); editingFurn = f;
   document.getElementById('edit-furn-rot').value = f.rot || 0;
   document.getElementById('edit-furn-modal').style.display = 'block';
 }
-function closeEditFurnModal() {
-  document.getElementById('edit-furn-modal').style.display = 'none';
-  editingFurn = null;
-}
+function closeEditFurnModal() { document.getElementById('edit-furn-modal').style.display = 'none'; editingFurn = null; }
 function saveEditFurnModal() {
   if (!editingFurn) return;
   pushHistory();
   editingFurn.rot = parseInt(document.getElementById('edit-furn-rot').value, 10) || 0;
-  saveCurrentState();
-  renderFurnitures();
-  closeEditFurnModal();
+  saveCurrentState(); renderFurnitures(); closeEditFurnModal();
 }
 function deleteCurrentFurn() {
   if (!editingFurn) return;
   if (confirm("Deseja excluir este móvel da planta?")) {
-    pushHistory();
-    furnitures = furnitures.filter(f => f.id !== editingFurn.id);
-    saveCurrentState();
-    renderFurnitures();
-    closeEditFurnModal();
+    pushHistory(); furnitures = furnitures.filter(f => f.id !== editingFurn.id);
+    saveCurrentState(); renderFurnitures(); closeEditFurnModal();
   }
 }
 
 // ==========================================
 // ARRASTE E MANIPULAÇÃO DE ELEMENTOS NO CANVAS
 // ==========================================
-let draggedItem = null;
-let draggedType = null;
+let draggedItem = null, draggedType = null;
 let dragStartX = 0, dragStartY = 0;
 let wallOriginal = { x1: 0, y1: 0, x2: 0, y2: 0 };
 let hasMoved = false;
 
 function onElementMouseDown(e, item, type) {
-  if (isSelectMode) return;
-  if (!isEditMode) return;
+  if (isSelectMode || !isEditMode) return;
   e.stopPropagation();
   draggedItem = item;
   draggedType = type;
@@ -1430,21 +1399,11 @@ function onElementMouseDown(e, item, type) {
 function onPointClick(e, p) {
   if (isSelectMode) {
     e.stopPropagation();
-    if (selectedItemIds.has(p.id)) selectedItemIds.delete(p.id);
-    else selectedItemIds.add(p.id);
-    updateSelectionVisuals();
-    return;
+    if (selectedItemIds.has(p.id)) selectedItemIds.delete(p.id); else selectedItemIds.add(p.id);
+    updateSelectionVisuals(); return;
   }
   if (hasMoved) return;
-  e.stopPropagation();
-  openEditModal(p);
-}
-
-function onRoomClick(e, r) {
-  if (isSelectMode) return;
-  if (hasMoved) return;
-  e.stopPropagation();
-  openRoomModal(r);
+  e.stopPropagation(); openEditModal(p);
 }
 
 let editingPoint = null;
@@ -1457,10 +1416,7 @@ function openEditModal(p) {
   document.getElementById('modal-rot').value = p.rot || "r";
   document.getElementById('edit-modal').style.display = "block";
 }
-function closeEditModal() {
-  document.getElementById('edit-modal').style.display = "none";
-  editingPoint = null;
-}
+function closeEditModal() { document.getElementById('edit-modal').style.display = "none"; editingPoint = null; }
 function savePointModal() {
   if (!editingPoint) return;
   pushHistory();
@@ -1468,54 +1424,84 @@ function savePointModal() {
   editingPoint.lbl2 = document.getElementById('modal-lbl2').value.trim();
   editingPoint.type = document.getElementById('modal-type').value;
   editingPoint.rot = document.getElementById('modal-rot').value;
-  saveCurrentState();
-  renderPoints();
-  renderAutoFlow();
-  closeEditModal();
+  lastSuggestedCode = editingPoint.lbl2 || editingPoint.lbl1;
+  saveCurrentState(); renderPoints(); renderAutoFlow(); closeEditModal();
 }
 function deleteCurrentPoint() {
   if (!editingPoint) return;
   if (confirm(`Excluir o ponto ${editingPoint.lbl1}?`)) {
-    pushHistory();
-    points = points.filter(p => p.id !== editingPoint.id);
-    saveCurrentState();
-    renderPoints();
-    renderAutoFlow();
-    closeEditModal();
+    pushHistory(); points = points.filter(p => p.id !== editingPoint.id);
+    saveCurrentState(); renderPoints(); renderAutoFlow(); closeEditModal();
   }
 }
 
+// ==========================================
+// SALAS E TEXTOS LIVRES (ADICIONAR / EDITAR / EXCLUIR)
+// ==========================================
 let editingRoom = null;
-function openRoomModal(r) {
-  editingRoom = r;
+function openAddRoomModal() {
+  editingRoom = null;
+  document.getElementById('room-modal-title').textContent = "Adicionar Texto / Ambiente";
+  document.getElementById('room-modal-name').value = "";
+  document.getElementById('room-modal-namesize').value = "16";
+  document.getElementById('room-modal-desc').value = "";
+  document.getElementById('room-modal-descsize').value = "10";
+  document.getElementById('btn-del-room').style.display = "none";
+  document.getElementById('btn-save-room').textContent = "Posicionar Texto";
+  document.getElementById('room-modal').style.display = "block";
+}
+function onRoomClick(e, r) {
+  if (isSelectMode || hasMoved) return;
+  e.stopPropagation(); editingRoom = r;
+  document.getElementById('room-modal-title').textContent = "Editar Ambiente / Texto";
   document.getElementById('room-modal-name').value = r.name;
   document.getElementById('room-modal-namesize').value = r.nameSize || 16;
   document.getElementById('room-modal-desc').value = r.desc || "";
   document.getElementById('room-modal-descsize').value = r.descSize || 10;
+  document.getElementById('btn-del-room').style.display = "inline-flex";
+  document.getElementById('btn-save-room').textContent = "Salvar";
   document.getElementById('room-modal').style.display = "block";
 }
-function closeRoomModal() {
-  document.getElementById('room-modal').style.display = "none";
-  editingRoom = null;
-}
+function closeRoomModal() { document.getElementById('room-modal').style.display = "none"; editingRoom = null; }
 function saveRoomModal() {
+  const nameVal = document.getElementById('room-modal-name').value.trim();
+  if (!nameVal) { alert("Digite um nome."); return; }
+
+  if (editingRoom) {
+    pushHistory();
+    editingRoom.name = nameVal;
+    editingRoom.nameSize = parseInt(document.getElementById('room-modal-namesize').value, 10) || 16;
+    editingRoom.desc = document.getElementById('room-modal-desc').value.trim();
+    editingRoom.descSize = parseInt(document.getElementById('room-modal-descsize').value, 10) || 10;
+    saveCurrentState(); renderRooms(); closeRoomModal();
+    return;
+  }
+
+  pendingRoomName = nameVal;
+  pendingRoomNameSize = parseInt(document.getElementById('room-modal-namesize').value, 10) || 16;
+  pendingRoomDesc = document.getElementById('room-modal-desc').value.trim();
+  pendingRoomDescSize = parseInt(document.getElementById('room-modal-descsize').value, 10) || 10;
+  closeRoomModal(); resetAllModes();
+  isAddRoomMode = true;
+  document.getElementById('btn-mode-room').classList.add('active');
+  container.classList.add('add-mode');
+}
+function deleteCurrentRoom() {
   if (!editingRoom) return;
-  pushHistory();
-  editingRoom.name = document.getElementById('room-modal-name').value.trim();
-  editingRoom.nameSize = parseInt(document.getElementById('room-modal-namesize').value, 10) || 16;
-  editingRoom.desc = document.getElementById('room-modal-desc').value.trim();
-  editingRoom.descSize = parseInt(document.getElementById('room-modal-descsize').value, 10) || 10;
-  saveCurrentState();
-  renderRooms();
-  closeRoomModal();
+  if (confirm(`Excluir o texto "${editingRoom.name}"?`)) {
+    pushHistory(); rooms = rooms.filter(r => r.id !== editingRoom.id);
+    saveCurrentState(); renderRooms(); closeRoomModal();
+  }
 }
 
+// ==========================================
+// EVENTOS DE CLIQUE NO CANVAS PRINCIPAL
+// ==========================================
 container.addEventListener('mousedown', (e) => {
   if (e.target.closest('#cad-header') || e.target.closest('#layer-manager') || e.target.closest('#audit-box') || e.target.closest('.modal-box')) return;
 
   const pt = getSvgCoords(e);
 
-  // SELEÇÃO BOX
   if (isSelectMode) {
     isSelecting = true;
     selectStartSvg = pt;
@@ -1527,111 +1513,83 @@ container.addEventListener('mousedown', (e) => {
     return;
   }
 
-  // INSERIR PORTA
-  if (isAddDoorMode) {
+  if (isAddRackMode) {
     pushHistory();
-    const newDr = {
-      id: "dr_" + Date.now(),
+    racks.push({
+      id: "rk_" + Date.now(),
+      name: pendingRackName,
+      desc: pendingRackDesc,
       x: Math.round(pt.x),
       y: Math.round(pt.y),
-      type: pendingDoorType,
-      size: pendingDoorSize || 55
-    };
-    doors.push(newDr);
-    saveCurrentState();
-    renderDoors();
-    cancelAddDoorMode();
+      size: pendingRackSize
+    });
+    saveCurrentState(); renderRacks(); renderAutoFlow(); resetAllModes();
     return;
   }
 
-  // INSERIR PAREDE
+  if (isAddRoomMode) {
+    pushHistory();
+    rooms.push({
+      id: "r_" + Date.now(),
+      x: Math.round(pt.x),
+      y: Math.round(pt.y),
+      name: pendingRoomName,
+      desc: pendingRoomDesc,
+      nameSize: pendingRoomNameSize,
+      descSize: pendingRoomDescSize
+    });
+    saveCurrentState(); renderRooms(); resetAllModes();
+    return;
+  }
+
+  if (isAddDoorMode) {
+    pushHistory();
+    doors.push({ id: "dr_" + Date.now(), x: Math.round(pt.x), y: Math.round(pt.y), type: pendingDoorType, size: pendingDoorSize || 55 });
+    saveCurrentState(); renderDoors(); resetAllModes();
+    return;
+  }
+
   if (isAddWallMode) {
     pushHistory();
     const isV = pendingWallOrient === 'v';
-    const newW = {
+    walls.push({
       id: "w_" + Date.now(),
-      x1: Math.round(pt.x),
-      y1: Math.round(pt.y),
+      x1: Math.round(pt.x), y1: Math.round(pt.y),
       x2: Math.round(isV ? pt.x : pt.x + pendingWallLen),
       y2: Math.round(isV ? pt.y + pendingWallLen : pt.y)
-    };
-    walls.push(newW);
-    saveCurrentState();
-    renderWalls();
-    cancelAddWallMode();
+    });
+    saveCurrentState(); renderWalls(); resetAllModes();
     return;
   }
 
-  // INSERIR PONTO
   if (isAddPointMode) {
     pushHistory();
-    const newP = {
-      id: "p_" + Date.now(),
-      x: Math.round(pt.x),
-      y: Math.round(pt.y),
-      lbl1: "NOVO_PONTO",
-      lbl2: "",
-      type: "mid",
-      rot: "r"
-    };
+    const nextLbl1 = lastSuggestedCode ? incrementLabelCode(lastSuggestedCode) : "TEA0101";
+    const nextLbl2 = incrementLabelCode(nextLbl1);
+    const newP = { id: "p_" + Date.now(), x: Math.round(pt.x), y: Math.round(pt.y), lbl1: nextLbl1, lbl2: nextLbl2, type: "mid", rot: "u" };
     points.push(newP);
-    saveCurrentState();
-    renderPoints();
-    renderAutoFlow();
-    openEditModal(newP);
-    toggleAddMode();
+    saveCurrentState(); renderPoints(); renderAutoFlow(); openEditModal(newP);
     return;
   }
 
-  // INSERIR MÓVEL
   if (isAddFurnMode && pendingFurnType) {
     pushHistory();
-    const newF = {
-      id: "furn_" + Date.now(),
-      type: pendingFurnType,
-      x: Math.round(pt.x),
-      y: Math.round(pt.y),
-      rot: pendingFurnRot || 0
-    };
-    furnitures.push(newF);
-    saveCurrentState();
-    renderFurnitures();
-    cancelAddFurnMode();
+    furnitures.push({ id: "furn_" + Date.now(), type: pendingFurnType, x: Math.round(pt.x), y: Math.round(pt.y), rot: pendingFurnRot || 0 });
+    saveCurrentState(); renderFurnitures(); resetAllModes();
     return;
   }
 
-  // INSERIR COLUNA
   if (isAddPillarMode && pendingPillarType) {
     pushHistory();
-    const newPil = {
-      id: "pil_" + Date.now(),
-      type: pendingPillarType,
-      x: Math.round(pt.x),
-      y: Math.round(pt.y),
-      rot: pendingPillarRot || 0
-    };
-    pillars.push(newPil);
-    saveCurrentState();
-    renderPillars();
-    cancelAddPillarMode();
+    pillars.push({ id: "pil_" + Date.now(), type: pendingPillarType, x: Math.round(pt.x), y: Math.round(pt.y), rot: pendingPillarRot || 0 });
+    saveCurrentState(); renderPillars(); resetAllModes();
     return;
   }
 
-  // INSERIR CFTV OU AP
   if (isAddCftvMode) {
     pushHistory();
-    const newC = {
-      id: "c_" + Date.now(),
-      type: pendingCftvType,
-      x: Math.round(pt.x),
-      y: Math.round(pt.y),
-      lbl: pendingCftvLbl,
-      rot: pendingCftvRot || 0
-    };
-    cftvs.push(newC);
-    saveCurrentState();
-    renderCftvs();
-    cancelAddCftvMode();
+    cftvs.push({ id: "c_" + Date.now(), type: pendingCftvType, x: Math.round(pt.x), y: Math.round(pt.y), lbl: pendingCftvLbl, rot: pendingCftvRot || 0 });
+    saveCurrentState(); renderCftvs(); resetAllModes();
     return;
   }
 
@@ -1647,45 +1605,29 @@ window.addEventListener('mousemove', (e) => {
   const pt = getSvgCoords(e);
   lastMouseSvg = pt;
 
-  // Ghost preview
   if ((isAddFurnMode || isAddCftvMode || isAddPillarMode) && ghostPreview.style.display !== 'none') {
     const rot = isAddFurnMode ? (pendingFurnRot||0) : (isAddPillarMode ? (pendingPillarRot||0) : (pendingCftvRot||0));
     ghostPreview.setAttribute('transform', `translate(${pt.x}, ${pt.y}) rotate(${rot})`);
   }
 
-  // Redimensionamento de Paredes
   if (activeWall && activeHandle && isEditMode) {
     hasMoved = true;
-    if (activeHandle === 'p1') {
-      activeWall.x1 = Math.round(pt.x);
-      activeWall.y1 = Math.round(pt.y);
-    } else if (activeHandle === 'p2') {
-      activeWall.x2 = Math.round(pt.x);
-      activeWall.y2 = Math.round(pt.y);
-    }
+    if (activeHandle === 'p1') { activeWall.x1 = Math.round(pt.x); activeWall.y1 = Math.round(pt.y); }
+    else if (activeHandle === 'p2') { activeWall.x2 = Math.round(pt.x); activeWall.y2 = Math.round(pt.y); }
     renderWalls();
     return;
   }
 
-  // Seleção em Área
   if (isSelecting && isSelectMode) {
-    const x = Math.min(selectStartSvg.x, pt.x);
-    const y = Math.min(selectStartSvg.y, pt.y);
-    const w = Math.abs(pt.x - selectStartSvg.x);
-    const h = Math.abs(pt.y - selectStartSvg.y);
-    selectionRect.setAttribute('x', x);
-    selectionRect.setAttribute('y', y);
-    selectionRect.setAttribute('width', w);
-    selectionRect.setAttribute('height', h);
+    selectionRect.setAttribute('x', Math.min(selectStartSvg.x, pt.x));
+    selectionRect.setAttribute('y', Math.min(selectStartSvg.y, pt.y));
+    selectionRect.setAttribute('width', Math.abs(pt.x - selectStartSvg.x));
+    selectionRect.setAttribute('height', Math.abs(pt.y - selectStartSvg.y));
     return;
   }
 
-  // Arraste Integral
   if (draggedItem && isEditMode) {
-    if (!hasMoved) {
-      pushHistory();
-      hasMoved = true;
-    }
+    if (!hasMoved) { pushHistory(); hasMoved = true; }
 
     if (draggedType === 'wall') {
       const dx = pt.x - dragStartX;
@@ -1702,14 +1644,9 @@ window.addEventListener('mousemove', (e) => {
       if (el) {
         if (draggedType === 'furn' || draggedType === 'pillar') {
           el.setAttribute("transform", `translate(${draggedItem.x}, ${draggedItem.y}) rotate(${draggedItem.rot || 0})`);
-        } else if (draggedType === 'door') {
-          el.setAttribute("transform", `translate(${draggedItem.x}, ${draggedItem.y})`);
-        } else if (draggedType === 'rack') {
-          el.setAttribute("transform", `translate(${draggedItem.x}, ${draggedItem.y})`);
-          renderAutoFlow();
         } else {
           el.setAttribute("transform", `translate(${draggedItem.x}, ${draggedItem.y})`);
-          if (draggedType === 'point') renderAutoFlow();
+          if (draggedType === 'point' || draggedType === 'rack') renderAutoFlow();
         }
       }
     }
@@ -1723,44 +1660,22 @@ window.addEventListener('mousemove', (e) => {
 });
 
 window.addEventListener('mouseup', (e) => {
-  if (activeWall) {
-    activeWall = null;
-    activeHandle = null;
-    saveCurrentState();
-  }
+  if (activeWall) { activeWall = null; activeHandle = null; saveCurrentState(); }
 
   if (isSelecting && isSelectMode) {
     isSelecting = false;
     selectionRect.style.display = 'none';
     const pt = getSvgCoords(e);
-    const minX = Math.min(selectStartSvg.x, pt.x);
-    const maxX = Math.max(selectStartSvg.x, pt.x);
-    const minY = Math.min(selectStartSvg.y, pt.y);
-    const maxY = Math.max(selectStartSvg.y, pt.y);
+    const minX = Math.min(selectStartSvg.x, pt.x), maxX = Math.max(selectStartSvg.x, pt.x);
+    const minY = Math.min(selectStartSvg.y, pt.y), maxY = Math.max(selectStartSvg.y, pt.y);
 
-    if (maxX - minX < 5 && maxY - minY < 5) {
-      clearSelection();
-      return;
-    }
+    if (maxX - minX < 5 && maxY - minY < 5) { clearSelection(); return; }
 
-    points.forEach(p => {
-      if (p.x >= minX && p.x <= maxX && p.y >= minY && p.y <= maxY) selectedItemIds.add(p.id);
-    });
-    furnitures.forEach(f => {
-      if (f.x >= minX && f.x <= maxX && f.y >= minY && f.y <= maxY) selectedItemIds.add(f.id);
-    });
-    cftvs.forEach(c => {
-      if (c.x >= minX && c.x <= maxX && c.y >= minY && c.y <= maxY) selectedItemIds.add(c.id);
-    });
-    pillars.forEach(pil => {
-      if (pil.x >= minX && pil.x <= maxX && pil.y >= minY && pil.y <= maxY) selectedItemIds.add(pil.id);
-    });
-    doors.forEach(dr => {
-      if (dr.x >= minX && dr.x <= maxX && dr.y >= minY && dr.y <= maxY) selectedItemIds.add(dr.id);
+    [...points, ...furnitures, ...cftvs, ...pillars, ...doors, ...racks].forEach(item => {
+      if (item.x >= minX && item.x <= maxX && item.y >= minY && item.y <= maxY) selectedItemIds.add(item.id);
     });
     walls.forEach(w => {
-      const midX = (w.x1 + w.x2) / 2;
-      const midY = (w.y1 + w.y2) / 2;
+      const midX = (w.x1 + w.x2) / 2, midY = (w.y1 + w.y2) / 2;
       if (midX >= minX && midX <= maxX && midY >= minY && midY <= maxY) selectedItemIds.add(w.id);
     });
 
@@ -1781,25 +1696,22 @@ window.addEventListener('mouseup', (e) => {
 container.addEventListener('wheel', (e) => {
   if (e.target.closest('#layer-manager') || e.target.closest('#audit-box') || e.target.closest('.modal-box')) return;
   e.preventDefault();
-  const clientX = e.clientX;
-  const clientY = e.clientY;
-
-  const xs = (clientX - pointX) / scale;
-  const ys = (clientY - pointY) / scale;
-  const delta = -e.deltaY;
-  scale = delta > 0 ? scale * 1.15 : scale / 1.15;
+  const xs = (e.clientX - pointX) / scale;
+  const ys = (e.clientY - pointY) / scale;
+  scale = -e.deltaY > 0 ? scale * 1.15 : scale / 1.15;
   scale = Math.min(Math.max(0.4, scale), 8);
-
-  pointX = clientX - xs * scale;
-  pointY = clientY - ys * scale;
+  pointX = e.clientX - xs * scale;
+  pointY = e.clientY - ys * scale;
   updateTransform();
 }, { passive: false });
 
-function zoomIn() { scale = Math.min(scale * 1.25, 8); updateTransform(); }
-function zoomOut() { scale = Math.max(scale / 1.25, 0.4); updateTransform(); }
 function resetView() { scale = 1; pointX = 0; pointY = 0; updateTransform(); }
 
 function toggleLayer(layerId, visible) {
+  if (layerId === 'layer-walls-outer') {
+    showOuterShell = visible;
+    saveCurrentState();
+  }
   const el = document.getElementById(layerId);
   if (el) el.style.display = visible ? 'inline' : 'none';
 }
@@ -1808,7 +1720,7 @@ function toggleLayer(layerId, visible) {
 // EXPORTAÇÃO E IMPORTAÇÃO DE BACKUP JSON
 // ==========================================
 function exportJSON() {
-  const fullData = { points, rooms, furnitures, cftvs, pillars, walls, doors, rack: rackData };
+  const fullData = { points, rooms, furnitures, cftvs, pillars, walls, doors, racks, showOuterShell };
   const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(fullData, null, 2));
   const a = document.createElement('a');
   a.setAttribute("href", dataStr);
@@ -1820,10 +1732,7 @@ function exportJSON() {
 
 function triggerImport() {
   const input = document.getElementById('file-import');
-  if (input) {
-    input.value = '';
-    input.click();
-  }
+  if (input) { input.value = ''; input.click(); }
 }
 
 function importJSON(event) {
@@ -1833,51 +1742,38 @@ function importJSON(event) {
   const reader = new FileReader();
   reader.onload = (e) => {
     let raw = e.target.result;
-    
     try {
       if (typeof raw !== 'string') throw new Error("Formato inválido.");
-
       raw = raw.replace(/^\uFEFF/, '').trim();
-      if (raw.startsWith('%7B') || raw.startsWith('%5B')) {
-        raw = decodeURIComponent(raw);
-      }
+      if (raw.startsWith('%7B') || raw.startsWith('%5B')) raw = decodeURIComponent(raw);
 
       const imported = JSON.parse(raw);
-
-      if (typeof pushHistory === 'function') pushHistory();
+      pushHistory();
 
       if (Array.isArray(imported)) {
         points = imported;
       } else if (typeof imported === 'object' && imported !== null) {
-        points = imported.points || imported.pontos || points;
-        rooms = imported.rooms || imported.salas || rooms;
-        furnitures = imported.furnitures || imported.moveis || furnitures;
-        cftvs = imported.cftvs || imported.cftv || cftvs;
-        pillars = imported.pillars || imported.colunas || pillars;
-        walls = imported.walls || imported.paredes || walls;
-        doors = imported.doors || imported.portas || doors;
-        if (imported.rack) rackData = imported.rack;
-      } else {
-        throw new Error("Estrutura não reconhecida.");
+        points = imported.points || imported.pontos || [];
+        rooms = imported.rooms || imported.salas || [];
+        furnitures = imported.furnitures || imported.moveis || [];
+        cftvs = imported.cftvs || imported.cftv || [];
+        pillars = imported.pillars || imported.colunas || [];
+        walls = imported.walls || imported.paredes || [];
+        doors = imported.doors || imported.portas || [];
+        if (imported.racks) racks = imported.racks;
+        else if (imported.rack) racks = [{ id: "rack_1", name: "RACK A (44U)", desc: "171 CABOS CONVERGENTES", x: imported.rack.x, y: imported.rack.y, size: "large" }];
+        showOuterShell = imported.showOuterShell !== undefined ? imported.showOuterShell : false;
       }
 
-      if (typeof selectedItemIds !== 'undefined' && selectedItemIds.clear) {
-        selectedItemIds.clear();
-      }
-      if (typeof clearSelection === 'function') {
-        clearSelection();
-      }
-
+      lastSuggestedCode = "";
+      clearSelection();
       saveCurrentState();
       renderAll();
-
-      alert("Arquivo JSON carregado com sucesso!");
+      alert("Planta carregada com sucesso!");
     } catch(err) {
-      console.error("Erro na importação:", err);
       alert("Erro: " + err.message);
     }
   };
-
   reader.readAsText(file, "UTF-8");
 }
 
@@ -1886,8 +1782,7 @@ function importJSON(event) {
 // ==========================================
 const layerManager = document.getElementById('layer-manager');
 const layerDragHeader = document.getElementById('layer-header-drag');
-let isDraggingPanel = false;
-let panelStartX = 0, panelStartY = 0;
+let isDraggingPanel = false, panelStartX = 0, panelStartY = 0;
 
 if (layerDragHeader && layerManager) {
   layerDragHeader.addEventListener('mousedown', (e) => {
@@ -1899,20 +1794,16 @@ if (layerDragHeader && layerManager) {
 
   window.addEventListener('mousemove', (e) => {
     if (!isDraggingPanel) return;
-    const left = e.clientX - panelStartX;
-    const top = e.clientY - panelStartY;
-    layerManager.style.left = Math.max(10, Math.min(window.innerWidth - 260, left)) + 'px';
-    layerManager.style.top = Math.max(60, Math.min(window.innerHeight - 300, top)) + 'px';
+    layerManager.style.left = Math.max(10, Math.min(window.innerWidth - 260, e.clientX - panelStartX)) + 'px';
+    layerManager.style.top = Math.max(60, Math.min(window.innerHeight - 300, e.clientY - panelStartY)) + 'px';
     layerManager.style.right = 'auto';
   });
 
-  window.addEventListener('mouseup', () => {
-    isDraggingPanel = false;
-  });
+  window.addEventListener('mouseup', () => { isDraggingPanel = false; });
 }
 
 // ==========================================
-// LINHA DE FLUXO AUTOMÁTICA CONECTADA AO RACK
+// FLUXO INTELIGENTE MULTI-RACKS
 // ==========================================
 const layerFlow = document.getElementById('layer-flow');
 
@@ -1932,24 +1823,36 @@ function renderAutoFlow() {
     const p2 = sorted[i + 1];
 
     const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
-    line.setAttribute("x1", p1.x);
-    line.setAttribute("y1", p1.y);
-    line.setAttribute("x2", p2.x);
-    line.setAttribute("y2", p2.y);
+    line.setAttribute("x1", p1.x); line.setAttribute("y1", p1.y);
+    line.setAttribute("x2", p2.x); line.setAttribute("y2", p2.y);
     line.setAttribute("class", "flow-path");
     line.setAttribute("marker-end", "url(#arrow-flow)");
     layerFlow.appendChild(line);
   }
 
-  const lastPoint = sorted[sorted.length - 1];
-  const lineToRack = document.createElementNS("http://www.w3.org/2000/svg", "line");
-  lineToRack.setAttribute("x1", lastPoint.x);
-  lineToRack.setAttribute("y1", lastPoint.y);
-  lineToRack.setAttribute("x2", rackData.x);
-  lineToRack.setAttribute("y2", rackData.y - 45);
-  lineToRack.setAttribute("class", "flow-path");
-  lineToRack.setAttribute("marker-end", "url(#arrow-flow)");
-  layerFlow.appendChild(lineToRack);
+  // Conecta o último ponto ao Rack mais próximo disponível
+  if (racks && racks.length > 0) {
+    const lastPoint = sorted[sorted.length - 1];
+    let nearestRack = racks[0];
+    let minDist = Infinity;
+
+    racks.forEach(rk => {
+      const dist = Math.hypot(rk.x - lastPoint.x, rk.y - lastPoint.y);
+      if (dist < minDist) {
+        minDist = dist;
+        nearestRack = rk;
+      }
+    });
+
+    const lineToRack = document.createElementNS("http://www.w3.org/2000/svg", "line");
+    lineToRack.setAttribute("x1", lastPoint.x);
+    lineToRack.setAttribute("y1", lastPoint.y);
+    lineToRack.setAttribute("x2", nearestRack.x);
+    lineToRack.setAttribute("y2", nearestRack.y);
+    lineToRack.setAttribute("class", "flow-path");
+    lineToRack.setAttribute("marker-end", "url(#arrow-flow)");
+    layerFlow.appendChild(lineToRack);
+  }
 }
 
 // ==========================================

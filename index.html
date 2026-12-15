@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>DPE-PA | DITEC - Editor CAD Total (Portas + Paredes + Colunas + Móveis + Pontos + Busca)</title>
+  <title>DPE-PA | DITEC - Editor CAD Multi-Pavimento (Rede Estruturada)</title>
   <style>
     :root {
       --bg-dark: #0f172a;
@@ -73,13 +73,14 @@
     .tool-btn.danger { background: #dc2626 !important; border-color: #ef4444 !important; color: #fff; }
     .tool-btn.highlight-json { background: #0369a1 !important; border-color: #38bdf8 !important; color: #fff; }
     .tool-btn.highlight-load { background: #0d9488 !important; border-color: #2dd4bf !important; color: #fff; }
+    .tool-btn.highlight-new { background: #d97706 !important; border-color: #fbbf24 !important; color: #fff; }
 
     /* Notificação Toast na Tela */
     #toast-msg {
       position: absolute; top: 70px; left: 50%; transform: translateX(-50%);
-      background: rgba(220, 38, 38, 0.95); color: #ffffff; padding: 10px 20px;
+      background: rgba(15, 23, 42, 0.95); color: #ffffff; padding: 10px 20px;
       border-radius: 6px; font-size: 12px; font-weight: 700; box-shadow: 0 4px 15px rgba(0,0,0,0.5);
-      z-index: 300; display: none; backdrop-filter: blur(8px); border: 1px solid #f87171;
+      z-index: 300; display: none; backdrop-filter: blur(8px); border: 1px solid var(--brand-cyan);
     }
 
     /* Painel de Camadas Móvel e Flutuante */
@@ -151,15 +152,17 @@
     .pillar-hatch { stroke: #94a3b8; stroke-width: 1.2; }
     .partition-wall { stroke: #334155; stroke-width: 4; stroke-linecap: round; }
 
-    .point-item, .room-text-item, .furn-item, .cftv-item, .pillar-item, .door-item, #rack_principal { cursor: pointer; }
+    .point-item, .room-text-item, .furn-item, .cftv-item, .pillar-item, .door-item, .rack-item { cursor: pointer; }
     .point-item:hover .tag-box { stroke: var(--brand-cyan) !important; stroke-width: 2 !important; }
     .room-text-item:hover text { fill: var(--brand-blue) !important; }
     .furn-item:hover .table-top { stroke: var(--brand-cyan) !important; stroke-width: 2 !important; }
+    .rack-item:hover rect:first-child { stroke: var(--brand-cyan) !important; stroke-width: 4 !important; }
 
     .selected-item .tag-box, .selected-item .table-top { stroke: #0284c7 !important; stroke-width: 2.5 !important; fill: #e0f2fe !important; }
     .selected-item circle { stroke: #0284c7 !important; stroke-width: 3.5 !important; }
     .selected-item.wall-item line { stroke: #0284c7 !important; stroke-width: 8 !important; }
     .selected-item.door-item .door-leaf-line { stroke: #0284c7 !important; stroke-width: 5 !important; }
+    .selected-item.rack-item rect:first-child { stroke: #f59e0b !important; stroke-width: 4 !important; }
 
     @keyframes pulseSearch {
       0% { r: 10px; opacity: 1; stroke-width: 4; }
@@ -198,40 +201,44 @@
       <div class="header-left">
         <span class="dpe-badge">DPE-PA</span>
         <div class="titles">
-          <h1>Editor CAD 2º Pavimento (Rede Estruturada)</h1>
-          <p>DITEC / GPA - Painel com Rolagem + JSON Visível + Busca</p>
+          <h1>Editor CAD Multi-Pavimento</h1>
+          <p>DITEC / GPA - Arquitetura Livre + Multi-Racks</p>
         </div>
       </div>
 
       <div class="header-btns">
+        <button class="tool-btn highlight-new" onclick="createNewBlankFloor()" title="Limpar tudo e começar planta do zero">📄 Nova Planta (Limpa)</button>
+        <button class="tool-btn highlight-json" onclick="exportJSON()" title="Exportar Backup JSON">Salvar JSON</button>
+        <button class="tool-btn highlight-load" onclick="triggerImport()" title="Importar Backup JSON">Carregar JSON</button>
+
         <div class="search-box-container">
           <input type="text" id="input-point-search" class="search-input" placeholder="Buscar Ponto..." onkeydown="handleSearchKey(event)">
           <button class="tool-btn" style="padding: 3px 8px;" onclick="searchAndLocatePoint()">Buscar</button>
         </div>
 
-        <button class="tool-btn highlight-json" onclick="exportJSON()" title="Exportar Backup JSON">Salvar JSON</button>
-        <button class="tool-btn highlight-load" onclick="triggerImport()" title="Importar Backup JSON">Carregar JSON</button>
-
-        <button id="btn-undo" class="tool-btn" onclick="undo()" title="Desfazer (Ctrl+Z)" disabled>↩ Desfazer</button>
-        <button id="btn-redo" class="tool-btn" onclick="redo()" title="Refazer (Ctrl+Y)" disabled>↪ Refazer</button>
-        <button id="btn-mode-select" class="tool-btn" onclick="toggleSelectMode()">Modo Seleção (Box)</button>
-        <button id="btn-duplicate" class="tool-btn" style="display:none;" onclick="duplicateSelectedItems()" title="Duplicar Seleção (Ctrl+D)">Duplicar</button>
-        <button id="btn-delete-selected" class="tool-btn danger" style="display:none;" onclick="deleteSelectedItems()">Excluir Selecionados</button>
-        <button id="btn-mode-edit" class="tool-btn" onclick="toggleEditMode()">Modo Mover/Editar</button>
-        <button id="btn-mode-adddoor" class="tool-btn" onclick="openAddDoorModal()">+ Adicionar Porta</button>
-        <button id="btn-mode-addwall" class="tool-btn" onclick="openAddWallModal()">+ Adicionar Parede</button>
-        <button id="btn-mode-add" class="tool-btn" onclick="toggleAddMode()">+ Adicionar Ponto</button>
-        <button id="btn-mode-furn" class="tool-btn" onclick="openAddFurnCatalog()">+ Adicionar Móvel</button>
-        <button id="btn-mode-pillar" class="tool-btn" onclick="openAddPillarModal()">+ Adicionar Coluna</button>
-        <button id="btn-mode-cftv" class="tool-btn" onclick="openAddCftvModal()">+ Adicionar CFTV/AP</button>
-        <button class="tool-btn" onclick="resetToDefault()">Restaurar Original</button>
+        <button id="btn-undo" class="tool-btn" onclick="undo()" title="Desfazer (Ctrl+Z)" disabled>↩</button>
+        <button id="btn-redo" class="tool-btn" onclick="redo()" title="Refazer (Ctrl+Y)" disabled>↪</button>
+        <button id="btn-mode-select" class="tool-btn" onclick="toggleSelectMode()">Seleção (Box)</button>
+        <button id="btn-duplicate" class="tool-btn" style="display:none;" onclick="duplicateSelectedItems()">Duplicar</button>
+        <button id="btn-delete-selected" class="tool-btn danger" style="display:none;" onclick="deleteSelectedItems()">Excluir Sel.</button>
+        <button id="btn-mode-edit" class="tool-btn" onclick="toggleEditMode()">Mover/Editar</button>
+        
+        <button id="btn-mode-addrack" class="tool-btn" onclick="openAddRackModal()" style="border-color: #38bdf8;">+ Rack</button>
+        <button id="btn-mode-addwall" class="tool-btn" onclick="openAddWallModal()">+ Parede</button>
+        <button id="btn-mode-adddoor" class="tool-btn" onclick="openAddDoorModal()">+ Porta</button>
+        <button id="btn-mode-add" class="tool-btn" onclick="toggleAddMode()">+ Ponto</button>
+        <button id="btn-mode-furn" class="tool-btn" onclick="openAddFurnCatalog()">+ Móvel</button>
+        <button id="btn-mode-pillar" class="tool-btn" onclick="openAddPillarModal()">+ Coluna</button>
+        <button id="btn-mode-cftv" class="tool-btn" onclick="openAddCftvModal()">+ CFTV/AP</button>
+        <button id="btn-mode-room" class="tool-btn" onclick="openAddRoomModal()">+ Texto/Sala</button>
+        
+        <button class="tool-btn" onclick="resetToDefault()" title="Carrega o modelo padrão do 2º Pavimento">Modelo 2º Pav.</button>
         <button class="tool-btn" onclick="resetView()">Enquadrar</button>
-        <button class="tool-btn" onclick="window.print()" style="background: var(--brand-blue);">Imprimir / PDF</button>
+        <button class="tool-btn" onclick="window.print()" style="background: var(--brand-blue);">PDF</button>
       </div>
     </header>
 
     <div id="toast-msg"></div>
-
     <input type="file" id="file-import" accept=".json,application/json,text/plain" style="display:none;" onchange="importJSON(event)">
 
     <aside id="layer-manager">
@@ -242,15 +249,15 @@
       <div class="layer-body">
         <div class="layer-row">
           <label><input type="checkbox" checked onchange="toggleLayer('layer-walls-outer', this.checked)">
-          <span class="swatch" style="background: #0f172a;"></span>Perímetro e Escada</label>
+          <span class="swatch" style="background: #0f172a;"></span>Base 2º Pav. (Fixa)</label>
+        </div>
+        <div class="layer-row">
+          <label><input type="checkbox" checked onchange="toggleLayer('layer-walls-dynamic', this.checked)">
+          <span class="swatch" style="background: #1e293b;"></span>Paredes (Editáveis)</label>
         </div>
         <div class="layer-row">
           <label><input type="checkbox" checked onchange="toggleLayer('layer-doors-all', this.checked)">
           <span class="swatch" style="background: #0284c7;"></span>Portas (Folhas & Giros)</label>
-        </div>
-        <div class="layer-row">
-          <label><input type="checkbox" checked onchange="toggleLayer('layer-walls-dynamic', this.checked)">
-          <span class="swatch" style="background: #1e293b;"></span>Paredes das Salas</label>
         </div>
         <div class="layer-row">
           <label><input type="checkbox" checked onchange="toggleLayer('layer-pillars-all', this.checked)">
@@ -262,15 +269,15 @@
         </div>
         <div class="layer-row">
           <label><input type="checkbox" checked onchange="toggleLayer('layer-rooms', this.checked)">
-          <span class="swatch" style="background: #334155;"></span>Identificação de Salas</label>
+          <span class="swatch" style="background: #334155;"></span>Textos & Salas</label>
         </div>
         <div class="layer-row">
           <label><input type="checkbox" checked onchange="toggleLayer('layer-points', this.checked)">
           <span class="swatch" style="background: #16a34a;"></span>Pontos RJ45</label>
         </div>
         <div class="layer-row">
-          <label><input type="checkbox" checked onchange="toggleLayer('layer-rack-movel', this.checked)">
-          <span class="swatch" style="background: #0284c7;"></span>Rack Principal (44U)</label>
+          <label><input type="checkbox" checked onchange="toggleLayer('layer-racks-all', this.checked)">
+          <span class="swatch" style="background: #0284c7;"></span>Racks de TI</label>
         </div>
         <div class="layer-row">
           <label><input type="checkbox" checked onchange="toggleLayer('layer-cftv-all', this.checked)">
@@ -287,7 +294,7 @@
       <div class="panel-title" style="margin-bottom: 2px; border: none; padding: 0;">Auditoria Dinâmica</div>
       <div class="audit-grid">
         <div class="audit-stat">
-          <span>Total Pontos</span>
+          <span>Pontos</span>
           <span id="stat-points">0</span>
         </div>
         <div class="audit-stat">
@@ -295,12 +302,39 @@
           <span id="stat-cables">0 UTP</span>
         </div>
         <div class="audit-stat">
-          <span>Portas CAD</span>
-          <span id="stat-doors">0</span>
+          <span>Racks</span>
+          <span id="stat-racks">0</span>
         </div>
         <div class="audit-stat">
-          <span>Paredes Div.</span>
+          <span>Paredes</span>
           <span id="stat-walls">0</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal Rack (Adicionar / Editar / Excluir) -->
+    <div id="rack-modal" class="modal-box">
+      <h3 id="rack-modal-title">Configurar Rack de TI</h3>
+      <div class="form-group">
+        <label>Identificação do Rack:</label>
+        <input type="text" id="rack-modal-name" placeholder="Ex: RACK A (44U) ou RACK B (8U)">
+      </div>
+      <div class="form-group">
+        <label>Subtítulo / Capacidade:</label>
+        <input type="text" id="rack-modal-desc" placeholder="Ex: 171 CABOS CONVERGENTES">
+      </div>
+      <div class="form-group">
+        <label>Tamanho Visual:</label>
+        <select id="rack-modal-size">
+          <option value="large">Padrão Piso (44U - Grande)</option>
+          <option value="small">Compacto Parede (8U / 12U - Pequeno)</option>
+        </select>
+      </div>
+      <div class="modal-actions">
+        <button id="btn-del-rack" class="tool-btn btn-del" style="display:none;" onclick="deleteCurrentRack()">Excluir Rack</button>
+        <div>
+          <button class="tool-btn" onclick="closeRackModal()">Cancelar</button>
+          <button id="btn-save-rack" class="tool-btn" onclick="confirmRackModal()" style="background:var(--brand-blue);">Posicionar Rack</button>
         </div>
       </div>
     </div>
@@ -334,17 +368,17 @@
 
     <!-- Modal Parede -->
     <div id="wall-modal" class="modal-box">
-      <h3>Adicionar Nova Parede / Divisória</h3>
+      <h3>Adicionar Nova Parede / Perímetro</h3>
       <div class="form-group">
-        <label>Orientação da Parede:</label>
+        <label>Orientação Inicial (você pode inclinar depois arrastando as pontas):</label>
         <select id="wall-modal-orient">
+          <option value="h">Horizontal (Parede Externa / Corredor)</option>
           <option value="v">Vertical (Divisão entre Salas)</option>
-          <option value="h">Horizontal (Corredor / Sala)</option>
         </select>
       </div>
       <div class="form-group">
-        <label>Comprimento da Parede (px):</label>
-        <input type="number" id="wall-modal-len" min="100" max="2400" value="400">
+        <label>Comprimento Inicial (px):</label>
+        <input type="number" id="wall-modal-len" min="50" max="2600" value="400">
       </div>
       <div class="modal-actions">
         <span></span>
@@ -360,18 +394,18 @@
       <h3 id="modal-title">Editar Ponto</h3>
       <div class="form-group">
         <label>Linha Superior / Etiqueta 1:</label>
-        <input type="text" id="modal-lbl1" placeholder="Ex: 02A0401">
+        <input type="text" id="modal-lbl1" placeholder="Ex: TEA0101">
       </div>
       <div class="form-group">
         <label>Linha Inferior / Etiqueta 2:</label>
-        <input type="text" id="modal-lbl2" placeholder="Ex: 02A0402 (opcional)">
+        <input type="text" id="modal-lbl2" placeholder="Ex: TEA0102 (opcional)">
       </div>
       <div class="form-group">
         <label>Tipo de Destaque:</label>
         <select id="modal-type">
           <option value="mid">Normal (Azul/Verde)</option>
-          <option value="start">Início de Sala (Verde)</option>
-          <option value="end">Fim de Sala (Vermelho)</option>
+          <option value="start">Início de Circuito (Verde)</option>
+          <option value="end">Fim de Circuito (Vermelho)</option>
         </select>
       </div>
       <div class="form-group">
@@ -392,30 +426,30 @@
       </div>
     </div>
 
-    <!-- Modal Sala -->
+    <!-- Modal Sala / Texto -->
     <div id="room-modal" class="modal-box">
-      <h3>Editar Ambiente / Sala</h3>
+      <h3 id="room-modal-title">Editar Ambiente / Texto</h3>
       <div class="form-group">
-        <label>Nome Principal:</label>
-        <input type="text" id="room-modal-name" placeholder="Ex: SALA 04">
+        <label>Texto Principal:</label>
+        <input type="text" id="room-modal-name" placeholder="Ex: RECEPÇÃO GERAL ou ESTACIONAMENTO">
       </div>
       <div class="form-group">
-        <label>Tamanho da Fonte do Nome (px):</label>
-        <input type="number" id="room-modal-namesize" min="10" max="30" value="16">
+        <label>Tamanho da Fonte Principal (px):</label>
+        <input type="number" id="room-modal-namesize" min="10" max="36" value="16">
       </div>
       <div class="form-group">
         <label>Descrição / Subtítulo:</label>
-        <input type="text" id="room-modal-desc" placeholder="Ex: COORDENAÇÃO OPERACIONAL">
+        <input type="text" id="room-modal-desc" placeholder="Opcional">
       </div>
       <div class="form-group">
         <label>Tamanho da Fonte da Descrição (px):</label>
-        <input type="number" id="room-modal-descsize" min="8" max="20" value="10">
+        <input type="number" id="room-modal-descsize" min="8" max="24" value="10">
       </div>
       <div class="modal-actions">
-        <span></span>
+        <button id="btn-del-room" class="tool-btn btn-del" style="display:none;" onclick="deleteCurrentRoom()">Excluir</button>
         <div>
           <button class="tool-btn" onclick="closeRoomModal()">Cancelar</button>
-          <button class="tool-btn" onclick="saveRoomModal()" style="background:var(--brand-blue);">Salvar</button>
+          <button id="btn-save-room" class="tool-btn" onclick="saveRoomModal()" style="background:var(--brand-blue);">Salvar</button>
         </div>
       </div>
     </div>
@@ -434,6 +468,7 @@
       <div class="form-group">
         <label>Modelo do Móvel:</label>
         <select id="furn-modal-type" onchange="updateFurnPreview()">
+          <option value="waiting-row">Fileira de Cadeiras de Espera (4 Lugares)</option>
           <option value="desk-r">Mesa Individual (Voltada p/ Direita)</option>
           <option value="desk-l">Mesa Individual (Voltada p/ Esquerda)</option>
           <option value="desk-dual">Baia Dupla (2 Postos Frente a Frente)</option>
@@ -441,7 +476,7 @@
           <option value="desk-l-shape-l">Mesa em "L" de Gabinete (Canto Esquerdo)</option>
           <option value="desk-l-shape-r">Mesa em "L" de Gabinete (Canto Direito)</option>
           <option value="meeting-round">Mesa de Reunião Redonda (8 Cadeiras)</option>
-          <option value="bench-rect">Bancada Linear de Apoio / Reunião</option>
+          <option value="bench-rect">Bancada Linear de Atendimento / Apoio</option>
         </select>
       </div>
       <div class="form-group">
@@ -525,7 +560,7 @@
       </div>
       <div class="form-group">
         <label>Identificação / Código:</label>
-        <input type="text" id="cftv-modal-lbl" placeholder="Ex: 02A0721">
+        <input type="text" id="cftv-modal-lbl" placeholder="Ex: TEA0409">
       </div>
       <div class="form-group">
         <label>Rotação do Símbolo:</label>
@@ -615,7 +650,18 @@
           <circle cx="0" cy="60" r="3" fill="#334155"/>
         </g>
 
-        <!-- Modelos de Móveis -->
+        <!-- Modelos de Móveis (Incluindo Longarina de Espera) -->
+        <g id="waiting-row">
+          <line x1="-58" y1="0" x2="58" y2="0" stroke="#334155" stroke-width="3"/>
+          <rect x="-54" y="-12" width="22" height="24" class="chair-seat"/>
+          <path d="M -54 -14 Q -43 -19 -32 -14" class="chair-back"/>
+          <rect x="-26" y="-12" width="22" height="24" class="chair-seat"/>
+          <path d="M -26 -14 Q -15 -19 -4 -14" class="chair-back"/>
+          <rect x="2" y="-12" width="22" height="24" class="chair-seat"/>
+          <path d="M 2 -14 Q 13 -19 24 -14" class="chair-back"/>
+          <rect x="30" y="-12" width="22" height="24" class="chair-seat"/>
+          <path d="M 30 -14 Q 41 -19 52 -14" class="chair-back"/>
+        </g>
         <g id="desk-l">
           <rect x="-30" y="-25" width="60" height="50" class="table-top" rx="2"/>
           <rect x="12" y="-11" width="4" height="22" fill="#334155" rx="1"/>
@@ -677,7 +723,7 @@
       </defs>
 
       <g id="canvas-content">
-        <!-- CAMADA 1: PERÍMETRO EXTERNO E ESCADA (FIXOS) -->
+        <!-- CAMADA 1: PERÍMETRO PADRÃO DO 2º PAVIMENTO -->
         <g id="layer-walls-outer">
           <rect x="80" y="60" width="2640" height="960" class="wall-solid" stroke-width="8"/>
           <rect x="80" y="60" width="240" height="960" fill="#f1f5f9" stroke="#0f172a" stroke-width="5"/>
@@ -695,13 +741,10 @@
           <text x="200" y="540" font-size="19" font-weight="800" fill="#64748b" transform="rotate(-90 200 540)" text-anchor="middle" letter-spacing="4">ESCADA DE ACESSO</text>
         </g>
 
-        <!-- CAMADA RACK MÓVEL -->
-        <g id="layer-rack-movel"></g>
-
         <!-- CAMADA 1.1: PORTAS DINÂMICAS -->
         <g id="layer-doors-all"></g>
 
-        <!-- CAMADA 1.2: PAREDES INTERNAS DINÂMICAS -->
+        <!-- CAMADA 1.2: PAREDES INTERNAS E PERÍMETROS DINÂMICOS -->
         <g id="layer-walls-dynamic"></g>
 
         <!-- CAMADA 1.5: COLUNAS ESTRUTURAIS E DIVISÓRIAS -->
@@ -715,6 +758,9 @@
 
         <!-- CAMADA 4: PONTOS RJ45 DINÂMICOS -->
         <g id="layer-points"></g>
+
+        <!-- CAMADA MULTI-RACKS MÓVEIS -->
+        <g id="layer-racks-all"></g>
 
         <!-- CAMADA 5: CFTV E AP -->
         <g id="layer-cftv-all"></g>
